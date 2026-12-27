@@ -257,6 +257,18 @@ img {
   z-index: 0;
 }
 
+.page-index .index-bg,
+.page-index .stack,
+.page-index .ghost-nav {
+  transition: filter 0.45s ease;
+}
+
+.page-index.is-intro .index-bg,
+.page-index.is-intro .stack,
+.page-index.is-intro .ghost-nav {
+  filter: blur(4px);
+}
+
 .index-intro {
   position: fixed;
   inset: 0;

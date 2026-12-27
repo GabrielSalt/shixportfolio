@@ -44,6 +44,7 @@ function dismissIntro() {
   if (!introOpen) return;
   introOpen = false;
   intro.classList.add("is-away");
+  document.body.classList.remove("is-intro");
 }
 
 function specAt(depth) {
