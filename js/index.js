@@ -16,6 +16,7 @@ const DEPTH = [
 const EXIT = { size: 26, glow: 1, width: 48, bottom: -28 };
 
 const stack = document.getElementById("stack");
+const intro = document.getElementById("index-intro");
 const projects = window.SHIKS_PROJECTS;
 const cards = [];
 const count = projects.length;
@@ -25,6 +26,7 @@ let target = 0;
 let selecting = false;
 let lastInput = 0;
 let raf = 0;
+let introOpen = true;
 
 function lerp(a, b, t) {
   return a + (b - a) * t;
@@ -32,6 +34,16 @@ function lerp(a, b, t) {
 
 function glowShadow(opacity) {
   return `0 0 8px rgba(255,255,255,${opacity}), 0 0 18px rgba(255,255,255,${opacity})`;
+}
+
+function cardGlow(opacity) {
+  return `0 0 14px rgba(255,255,255,${opacity}), 0 0 32px rgba(255,255,255,${opacity * 0.6}), 0 10px 30px rgba(0,0,0,0.18)`;
+}
+
+function dismissIntro() {
+  if (!introOpen) return;
+  introOpen = false;
+  intro.classList.add("is-away");
 }
 
 function specAt(depth) {
@@ -105,10 +117,11 @@ function paint() {
     card.style.zIndex = String(Math.round(40 - depth * 2));
     card.style.pointerEvents = visible && spec.opacity > 0.2 ? "auto" : "none";
     card.style.visibility = visible ? "visible" : "hidden";
+    card.querySelector("img").style.boxShadow = cardGlow(spec.glow);
     title.style.fontSize = `${spec.size}px`;
     title.style.textShadow = glowShadow(spec.glow);
-    title.style.top = spec.front ? "42%" : "8px";
-    title.style.transform = spec.front ? "translate(-50%, -50%)" : "translate(-50%, 0)";
+    title.style.top = "8px";
+    title.style.transform = "translate(-50%, 0)";
   });
 }
 
@@ -125,12 +138,17 @@ function tick() {
 
 function nudge(step) {
   if (selecting) return;
+  dismissIntro();
   lastInput = performance.now();
   target = Math.round(target) + step;
 }
 
 function selectProject(slug, card) {
   if (selecting) return;
+  if (introOpen) {
+    dismissIntro();
+    return;
+  }
   selecting = true;
   target = Math.round(progress);
   progress = target;
@@ -148,16 +166,19 @@ function wheelPixels(event) {
   return event.deltaY;
 }
 
-stack.addEventListener(
+window.addEventListener(
   "wheel",
   (event) => {
     event.preventDefault();
     if (selecting) return;
+    dismissIntro();
     lastInput = performance.now();
     target += wheelPixels(event) / 140;
   },
   { passive: false }
 );
+
+intro.addEventListener("click", dismissIntro);
 
 window.addEventListener("keydown", (event) => {
   if (event.key === "ArrowDown" || event.key === "ArrowRight") nudge(1);
@@ -179,6 +200,7 @@ window.addEventListener(
     const y = event.changedTouches[0].clientY;
     const delta = touchY - y;
     touchY = y;
+    dismissIntro();
     lastInput = performance.now();
     target += delta / 180;
   },

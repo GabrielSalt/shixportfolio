@@ -13,7 +13,7 @@ document.title = `Shiks - ${project.pageTitle}`;
 
 const gallery = Array.from({ length: project.images }, (_, i) => {
   const n = String(i + 1).padStart(2, "0");
-  return `<img src="assets/projects/${project.slug}/${n}.jpg" alt="${project.pageTitle} image ${i + 1}" />`;
+  return `<button class="gallery-item" type="button"><img src="assets/projects/${project.slug}/${n}.jpg" alt="${project.pageTitle} image ${i + 1}" /></button>`;
 }).join("");
 
 const links = (project.links || [])
@@ -44,3 +44,61 @@ pager.innerHTML = `
   <a href="project.html?p=${prev.slug}">&lt;- ${prev.title}</a>
   <a href="project.html?p=${next.slug}">${next.title} -&gt;</a>
 `;
+
+const lightbox = document.getElementById("lightbox");
+const lightboxImage = lightbox.querySelector("img");
+const lightboxClose = lightbox.querySelector(".lightbox-close");
+const lightboxPrev = lightbox.querySelector(".lightbox-prev");
+const lightboxNext = lightbox.querySelector(".lightbox-next");
+const galleryImages = [...root.querySelectorAll(".gallery-item img")];
+let lightboxIndex = 0;
+
+function showLightboxImage(nextIndex) {
+  lightboxIndex = (nextIndex + galleryImages.length) % galleryImages.length;
+  const img = galleryImages[lightboxIndex];
+  lightboxImage.src = img.src;
+  lightboxImage.alt = img.alt;
+}
+
+function openLightbox(img) {
+  const start = galleryImages.indexOf(img);
+  showLightboxImage(start < 0 ? 0 : start);
+  lightbox.hidden = false;
+  document.body.classList.add("is-lightbox");
+}
+
+function closeLightbox() {
+  lightbox.hidden = true;
+  document.body.classList.remove("is-lightbox");
+  lightboxImage.removeAttribute("src");
+}
+
+function slideLightbox(step) {
+  if (lightbox.hidden) return;
+  showLightboxImage(lightboxIndex + step);
+}
+
+root.querySelectorAll(".gallery-item").forEach((button) => {
+  button.addEventListener("click", () => openLightbox(button.querySelector("img")));
+});
+
+lightboxPrev.addEventListener("click", (event) => {
+  event.stopPropagation();
+  slideLightbox(-1);
+});
+
+lightboxNext.addEventListener("click", (event) => {
+  event.stopPropagation();
+  slideLightbox(1);
+});
+
+lightbox.addEventListener("click", (event) => {
+  if (event.target === lightbox || event.target === lightboxClose) closeLightbox();
+});
+
+window.addEventListener("keydown", (event) => {
+  if (lightbox.hidden) return;
+  if (event.key === "Escape") closeLightbox();
+  if (event.key === "ArrowLeft") slideLightbox(-1);
+  if (event.key === "ArrowRight") slideLightbox(1);
+});
